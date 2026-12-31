@@ -30,6 +30,7 @@ set(QL_TEST_SOURCES
     catbonds.cpp
     cdo.cpp
     cdsoption.cpp
+    chinabond.cpp
     chooseroption.cpp
     cliquetoption.cpp
     cms.cpp

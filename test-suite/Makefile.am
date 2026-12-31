@@ -31,6 +31,7 @@ QL_TEST_SRCS = \
 	catbonds.cpp \
 	cdo.cpp \
 	cdsoption.cpp \
+	chinabond.cpp \
 	chooseroption.cpp \
 	cliquetoption.cpp \
 	cms.cpp \

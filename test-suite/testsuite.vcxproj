@@ -675,6 +675,7 @@
     <ClCompile Include="catbonds.cpp" />
     <ClCompile Include="cdo.cpp" />
     <ClCompile Include="cdsoption.cpp" />
+    <ClCompile Include="chinabond.cpp" />
     <ClCompile Include="chooseroption.cpp" />
     <ClCompile Include="cliquetoption.cpp" />
     <ClCompile Include="cms.cpp" />

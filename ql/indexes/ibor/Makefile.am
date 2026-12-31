@@ -22,12 +22,14 @@ this_include_HEADERS = \
     euribor.hpp \
     eurlibor.hpp \
     fedfunds.hpp \
+    fr007.hpp \
     gbplibor.hpp \
     jibar.hpp \
     jpylibor.hpp \
     kofr.hpp \
     krwcd.hpp \
     libor.hpp \
+    lpr.hpp \
     mosprime.hpp \
     nibor.hpp \
     nzdlibor.hpp \
@@ -60,8 +62,10 @@ cpp_files = \
     euribor.cpp \
     eurlibor.cpp \
     fedfunds.cpp \
+    fr007.cpp \
     kofr.cpp \
     libor.cpp \
+    lpr.cpp \
     saron.cpp \
     shibor.cpp \
     shir.cpp \

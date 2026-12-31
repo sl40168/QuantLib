@@ -44,7 +44,7 @@ namespace QuantLib {
     */
     class Actual365Fixed : public DayCounter {
       public:
-        enum Convention { Standard, Canadian, NoLeap };
+        enum Convention { Standard, Canadian, NoLeap, ChinaExchange };
         explicit Actual365Fixed(Convention c = Actual365Fixed::Standard)
         : DayCounter(implementation(c)) {}
 
@@ -70,6 +70,17 @@ namespace QuantLib {
         class NL_Impl final : public DayCounter::Impl {
           public:
             std::string name() const override { return std::string("Actual/365 (No Leap)"); }
+            Date::serial_type dayCount(const Date& d1, const Date& d2) const override;
+            Time yearFraction(const Date& d1,
+                              const Date& d2,
+                              const Date& refPeriodStart,
+                              const Date& refPeriodEnd) const override;
+        };
+        class CE_Impl final : public DayCounter::Impl {
+          public:
+            std::string name() const override {
+                return std::string("Actual/365 (China Exchange)");
+            }
             Date::serial_type dayCount(const Date& d1, const Date& d2) const override;
             Time yearFraction(const Date& d1,
                               const Date& d2,

@@ -164,6 +164,23 @@ namespace QuantLib {
                           Real accuracy = 1.0e-10,
                           Size maxIterations = 100,
                           Rate guess = 0.05);
+        //! Implied discount margin for a floating-rate bond.
+        /*! Keeps the current (already-fixed) coupon unchanged and projects
+            subsequent floating-rate coupons using referenceRate (respecting
+            caps and floors on capped/floored coupons). Solves for the spread
+            over referenceRate such that discounting all remaining cash flows
+            at referenceRate + discountMargin equals the dirty price.
+        */
+        static Spread discountMargin(const Bond& bond,
+                                     Bond::Price price,
+                                     Rate referenceRate,
+                                     const DayCounter& dayCounter,
+                                     Compounding compounding,
+                                     Frequency frequency,
+                                     Date settlementDate = Date(),
+                                     Real accuracy = 1.0e-10,
+                                     Size maxIterations = 100,
+                                     Spread guess = 0.0);
         template <typename Solver>
         static Rate yield(const Solver& solver,
                           const Bond& bond,

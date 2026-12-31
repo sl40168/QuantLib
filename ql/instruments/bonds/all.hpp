@@ -5,6 +5,7 @@
 #include <ql/instruments/bonds/amortizingfixedratebond.hpp>
 #include <ql/instruments/bonds/amortizingfloatingratebond.hpp>
 #include <ql/instruments/bonds/btp.hpp>
+#include <ql/instruments/bonds/chinabond.hpp>
 #include <ql/instruments/bonds/cmsratebond.hpp>
 #include <ql/instruments/bonds/convertiblebonds.hpp>
 #include <ql/instruments/bonds/cpibond.hpp>

@@ -86,6 +86,9 @@
     <ClCompile Include="chooseroption.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="chinabond.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="cliquetoption.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>

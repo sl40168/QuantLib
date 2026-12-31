@@ -224,8 +224,10 @@ set(QL_SOURCES
     indexes/ibor/euribor.cpp
     indexes/ibor/eurlibor.cpp
     indexes/ibor/fedfunds.cpp
+    indexes/ibor/fr007.cpp
     indexes/ibor/kofr.cpp
     indexes/ibor/libor.cpp
+    indexes/ibor/lpr.cpp
     indexes/ibor/saron.cpp
     indexes/ibor/shibor.cpp
     indexes/ibor/shir.cpp
@@ -258,6 +260,7 @@ set(QL_SOURCES
     instruments/bonds/amortizingfixedratebond.cpp
     instruments/bonds/amortizingfloatingratebond.cpp
     instruments/bonds/btp.cpp
+    instruments/bonds/chinabond.cpp
     instruments/bonds/cmsratebond.cpp
     instruments/bonds/convertiblebonds.cpp
     instruments/bonds/cpibond.cpp
@@ -713,6 +716,7 @@ set(QL_SOURCES
     pricingengines/blackformula.cpp
     pricingengines/blackscholescalculator.cpp
     pricingengines/bond/bondfunctions.cpp
+    pricingengines/bond/chinabondfunctions.cpp
     pricingengines/bond/discountingbondengine.cpp
     pricingengines/bond/discretizedconvertible.cpp
     pricingengines/bond/riskybondengine.cpp
@@ -1308,12 +1312,14 @@ set(QL_HEADERS
     indexes/ibor/euribor.hpp
     indexes/ibor/eurlibor.hpp
     indexes/ibor/fedfunds.hpp
+    indexes/ibor/fr007.hpp
     indexes/ibor/gbplibor.hpp
     indexes/ibor/jibar.hpp
     indexes/ibor/jpylibor.hpp
     indexes/ibor/kofr.hpp
     indexes/ibor/krwcd.hpp
     indexes/ibor/libor.hpp
+    indexes/ibor/lpr.hpp
     indexes/ibor/mosprime.hpp
     indexes/ibor/nibor.hpp
     indexes/ibor/nzdlibor.hpp
@@ -1368,6 +1374,7 @@ set(QL_HEADERS
     instruments/bonds/amortizingfixedratebond.hpp
     instruments/bonds/amortizingfloatingratebond.hpp
     instruments/bonds/btp.hpp
+    instruments/bonds/chinabond.hpp
     instruments/bonds/cmsratebond.hpp
     instruments/bonds/convertiblebonds.hpp
     instruments/bonds/cpibond.hpp
@@ -1980,6 +1987,7 @@ set(QL_HEADERS
     pricingengines/blackscholescalculator.hpp
     pricingengines/bond/binomialconvertibleengine.hpp
     pricingengines/bond/bondfunctions.hpp
+    pricingengines/bond/chinabondfunctions.hpp
     pricingengines/bond/discountingbondengine.hpp
     pricingengines/bond/discretizedconvertible.hpp
     pricingengines/bond/riskybondengine.hpp

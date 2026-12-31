@@ -128,6 +128,8 @@ namespace QuantLib {
           case AFB:
           case Euro:
             return ext::make_shared<AFB_Impl>();
+          case ChinaBond:
+            return ext::make_shared<ChinaBond_Impl>();
           default:
             QL_FAIL("unknown act/act convention");
         }
@@ -327,6 +329,54 @@ namespace QuantLib {
         }
 
         return sum+daysBetween(d1, newD2)/den;
+    }
+
+
+    Time ActualActual::ChinaBond_Impl::yearFraction(const Date& d1,
+                                                    const Date& d2,
+                                                    const Date& d3,
+                                                    const Date& d4) const {
+        if (d1 == d2)
+            return 0.0;
+
+        if (d1 > d2)
+            return -yearFraction(d2, d1, d3, d4);
+
+        if (d3 != Date() && d4 != Date()) {
+            // Forward anniversary stepping from d3 (e.g. bullet bond accrual)
+            Integer k = 0;
+            while (d3 + k * Years > d1)
+                --k;
+            while (d3 + (k + 1) * Years <= d1)
+                ++k;
+
+            Real sum = 0.0;
+            for (;;) {
+                Date start = d3 + k * Years;
+                Date end = d3 + (k + 1) * Years;
+                if (start >= d2)
+                    break;
+                if (d1 <= start && d2 >= end) {
+                    sum += 1.0;
+                } else {
+                    Date a = std::max(d1, start);
+                    Date b = std::min(d2, end);
+                    sum += Real(daysBetween(a, b)) / Real(daysBetween(start, end));
+                }
+                ++k;
+            }
+            return sum;
+        }
+
+        // Backward anniversary stepping from d2 (e.g. remaining maturity m + d / TY)
+        Integer m = 0;
+        while (d2 - (m + 1) * Years > d1)
+            ++m;
+        Date upper = d2 - m * Years;
+        Date lower = d2 - (m + 1) * Years;
+        if (d1 == lower)
+            return Real(m + 1);
+        return Real(m) + Real(daysBetween(d1, upper)) / Real(daysBetween(lower, upper));
     }
 
 }

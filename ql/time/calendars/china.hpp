@@ -26,6 +26,8 @@
 #define quantlib_chinese_calendar_hpp
 
 #include <ql/time/calendar.hpp>
+#include <iosfwd>
+#include <string>
 
 namespace QuantLib {
 
@@ -49,6 +51,16 @@ namespace QuantLib {
         <li>Mid-Autumn Festival</li>
         <li>70th anniversary of the victory of anti-Japaneses war</li>
         </ul>
+
+        Additional holidays and statutory working weekends for future years
+        can be loaded from an external UTF-8 CSV/text configuration file or
+        stream. Each non-empty, non-comment line specifies an ISO date and
+        an entry type separated by a comma or whitespace (an optional
+        `date,type` header and UTF-8 BOM are accepted, and `#` starts a
+        line comment):
+        - `holiday` or `h`: marks the date as a holiday.
+        - `working_weekend`, `workday`, or `w`: marks the date (including
+          a weekend) as a business day.
 
         SSE data from <http://www.sse.com.cn/>
         IB data from <http://www.chinamoney.com.cn/>
@@ -80,6 +92,19 @@ namespace QuantLib {
                       IB      //!< Interbank calendar
         };
         China(Market m = SSE);
+        //! Creates an isolated China calendar initialized from built-in data plus configFile.
+        China(Market m, const std::string& configFile);
+
+        //! Creates an isolated China calendar initialized from built-in data plus input stream.
+        static China fromStream(Market m, std::istream& input);
+        //! Loads holiday/working-weekend overrides from filePath into the shared China(m) calendar.
+        static void loadCalendarFile(Market m, const std::string& filePath);
+        //! Loads holiday/working-weekend overrides from input into the shared China(m) calendar.
+        static void loadCalendarStream(Market m, std::istream& input);
+      private:
+        explicit China(ext::shared_ptr<Calendar::Impl> impl);
+        static ext::shared_ptr<Calendar::Impl> sharedImpl(Market m);
+        static ext::shared_ptr<Calendar::Impl> createImpl(Market m);
     };
 
 }

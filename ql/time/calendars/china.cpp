@@ -20,24 +20,178 @@
 
 #include <ql/time/calendars/china.hpp>
 #include <ql/errors.hpp>
+#include <ql/utilities/dataparsers.hpp>
+#include <algorithm>
+#include <cctype>
+#include <fstream>
+#include <istream>
 #include <set>
+#include <sstream>
+#include <string>
+#include <utility>
 
 namespace QuantLib {
 
-    China::China(Market m) {
+    namespace {
+
+        std::string trim(const std::string& s) {
+            auto isSpace = [](unsigned char c) { return std::isspace(c) != 0; };
+            auto first = std::find_if_not(s.begin(), s.end(), isSpace);
+            if (first == s.end())
+                return "";
+            auto last = std::find_if_not(s.rbegin(), s.rend(), isSpace).base();
+            return std::string(first, last);
+        }
+
+        std::string toLower(std::string s) {
+            std::transform(s.begin(), s.end(), s.begin(),
+                           [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+            return s;
+        }
+
+        bool isValidISODateString(const std::string& s) {
+            if (s.size() != 10 || s[4] != '-' || s[7] != '-')
+                return false;
+            for (Size i = 0; i < s.size(); ++i) {
+                if (i == 4 || i == 7)
+                    continue;
+                if (std::isdigit(static_cast<unsigned char>(s[i])) == 0)
+                    return false;
+            }
+            return true;
+        }
+
+        void applyCalendarStream(Calendar& cal, std::istream& input) {
+            std::string line;
+            Size lineNumber = 0;
+            while (std::getline(input, line)) {
+                ++lineNumber;
+                if (lineNumber == 1 && line.size() >= 3 &&
+                    static_cast<unsigned char>(line[0]) == 0xEF &&
+                    static_cast<unsigned char>(line[1]) == 0xBB &&
+                    static_cast<unsigned char>(line[2]) == 0xBF) {
+                    line.erase(0, 3);
+                }
+
+                auto commentPos = line.find('#');
+                if (commentPos != std::string::npos)
+                    line.erase(commentPos);
+
+                line = trim(line);
+                if (line.empty())
+                    continue;
+
+                std::string dateToken;
+                std::string typeToken;
+                auto commaPos = line.find(',');
+                if (commaPos != std::string::npos) {
+                    dateToken = trim(line.substr(0, commaPos));
+                    std::string rest = line.substr(commaPos + 1);
+                    auto extraComma = rest.find(',');
+                    if (extraComma != std::string::npos) {
+                        std::string trailing = trim(rest.substr(extraComma + 1));
+                        QL_REQUIRE(trailing.empty(),
+                                   "unexpected extra column in China calendar config at line "
+                                       << lineNumber);
+                        rest = rest.substr(0, extraComma);
+                    }
+                    typeToken = trim(rest);
+                } else {
+                    std::istringstream iss(line);
+                    iss >> dateToken >> typeToken;
+                    std::string extra;
+                    QL_REQUIRE(!dateToken.empty() && !typeToken.empty() && !(iss >> extra),
+                               "invalid China calendar config entry at line " << lineNumber
+                                                                              << ": '" << line
+                                                                              << "'");
+                }
+
+                std::string lowerDate = toLower(dateToken);
+                std::string lowerType = toLower(typeToken);
+                if (lowerDate == "date" &&
+                    (lowerType == "type" || lowerType == "kind" || lowerType == "status")) {
+                    continue;
+                }
+
+                QL_REQUIRE(isValidISODateString(dateToken),
+                           "invalid date '" << dateToken << "' at line " << lineNumber);
+                Date d;
+                try {
+                    d = DateParser::parseISO(dateToken);
+                } catch (const std::exception&) {
+                    QL_FAIL("invalid date '" << dateToken << "' at line " << lineNumber);
+                }
+
+                if (lowerType == "holiday" || lowerType == "h") {
+                    cal.addHoliday(d);
+                } else if (lowerType == "working_weekend" || lowerType == "workday" ||
+                           lowerType == "w") {
+                    cal.removeHoliday(d);
+                } else {
+                    QL_FAIL("invalid China calendar entry type '" << typeToken << "' at line "
+                                                                  << lineNumber);
+                }
+            }
+        }
+
+        void applyCalendarFile(Calendar& cal, const std::string& filePath) {
+            std::ifstream file(filePath);
+            QL_REQUIRE(file.is_open(),
+                       "unable to open China calendar config file: " << filePath);
+            applyCalendarStream(cal, file);
+        }
+
+    }
+
+    China::China(ext::shared_ptr<Calendar::Impl> impl) {
+        impl_ = std::move(impl);
+    }
+
+    ext::shared_ptr<Calendar::Impl> China::sharedImpl(Market m) {
         // all calendar instances share the same implementation instance
         static auto sseImpl = ext::make_shared<China::SseImpl>();
-        static auto IBImpl = ext::make_shared<China::IbImpl>();
+        static auto ibImpl = ext::make_shared<China::IbImpl>();
         switch (m) {
           case SSE:
-            impl_ = sseImpl;
-            break;
+            return sseImpl;
           case IB:
-            impl_ = IBImpl;
-            break;
+            return ibImpl;
           default:
             QL_FAIL("unknown market");
         }
+    }
+
+    ext::shared_ptr<Calendar::Impl> China::createImpl(Market m) {
+        switch (m) {
+          case SSE:
+            return ext::make_shared<China::SseImpl>();
+          case IB:
+            return ext::make_shared<China::IbImpl>();
+          default:
+            QL_FAIL("unknown market");
+        }
+    }
+
+    China::China(Market m) : China(sharedImpl(m)) {}
+
+    China::China(Market m, const std::string& configFile) : China(createImpl(m)) {
+        applyCalendarFile(*this, configFile);
+    }
+
+    China China::fromStream(Market m, std::istream& input) {
+        China cal(createImpl(m));
+        applyCalendarStream(cal, input);
+        return cal;
+    }
+
+    void China::loadCalendarFile(Market m, const std::string& filePath) {
+        China cal(sharedImpl(m));
+        applyCalendarFile(cal, filePath);
+    }
+
+    void China::loadCalendarStream(Market m, std::istream& input) {
+        China cal(sharedImpl(m));
+        applyCalendarStream(cal, input);
     }
 
     bool China::SseImpl::isWeekend(Weekday w) const {

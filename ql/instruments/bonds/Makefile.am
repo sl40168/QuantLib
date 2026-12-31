@@ -8,6 +8,7 @@ this_include_HEADERS = \
     amortizingfixedratebond.hpp \
     amortizingfloatingratebond.hpp \
     btp.hpp \
+    chinabond.hpp \
     cmsratebond.hpp \
     convertiblebonds.hpp \
     cpibond.hpp \
@@ -20,6 +21,7 @@ cpp_files = \
     amortizingfixedratebond.cpp \
     amortizingfloatingratebond.cpp \
     btp.cpp \
+    chinabond.cpp \
     cmsratebond.cpp \
     convertiblebonds.cpp \
     cpibond.cpp \

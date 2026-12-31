@@ -23,8 +23,12 @@
  FOR A PARTICULAR PURPOSE.  See the license for more details.
 */
 
+#include <ql/cashflows/capflooredcoupon.hpp>
+#include <ql/cashflows/fixedratecoupon.hpp>
+#include <ql/cashflows/floatingratecoupon.hpp>
 #include <ql/math/solvers1d/newtonsafe.hpp>
 #include <ql/pricingengines/bond/bondfunctions.hpp>
+#include <algorithm>
 
 namespace QuantLib {
 
@@ -384,6 +388,68 @@ namespace QuantLib {
         return yield<NewtonSafe>(solver, bond, price, dayCounter,
                                  compounding, frequency, settlement,
                                  accuracy, guess);
+    }
+
+    Spread BondFunctions::discountMargin(const Bond& bond,
+                                         Bond::Price price,
+                                         Rate referenceRate,
+                                         const DayCounter& dayCounter,
+                                         Compounding compounding,
+                                         Frequency frequency,
+                                         Date settlement,
+                                         Real accuracy,
+                                         Size maxIterations,
+                                         Spread guess) {
+        if (settlement == Date())
+            settlement = bond.settlementDate();
+
+        QL_REQUIRE(BondFunctions::isTradable(bond, settlement),
+                   "non tradable at " << settlement <<
+                   " (maturity being " << bond.maturityDate() << ")");
+
+        Real amount = price.amount();
+        if (price.type() == Bond::Price::Clean)
+            amount += bond.accruedAmount(settlement);
+        amount /= 100.0 / bond.notional(settlement);
+
+        Date firstCouponDate;
+        for (const auto& cf : bond.cashflows()) {
+            if (cf->hasOccurred(settlement, false))
+                continue;
+            if (coupon_cast(cf) != nullptr) {
+                firstCouponDate = cf->date();
+                break;
+            }
+        }
+
+        Leg projectedLeg;
+        projectedLeg.reserve(bond.cashflows().size());
+        for (const auto& cf : bond.cashflows()) {
+            if (cf->hasOccurred(settlement, false))
+                continue;
+            auto flt = ext::dynamic_pointer_cast<FloatingRateCoupon>(cf);
+            if (flt != nullptr && firstCouponDate != Date() && cf->date() > firstCouponDate) {
+                Real projRate = flt->gearing() * referenceRate + flt->spread();
+                if (auto capped = ext::dynamic_pointer_cast<CappedFlooredCoupon>(cf)) {
+                    if (capped->isCapped())
+                        projRate = std::min<Real>(projRate, capped->cap());
+                    if (capped->isFloored())
+                        projRate = std::max<Real>(projRate, capped->floor());
+                }
+                projectedLeg.push_back(ext::make_shared<FixedRateCoupon>(
+                    flt->date(), flt->nominal(), projRate, flt->dayCounter(),
+                    flt->accrualStartDate(), flt->accrualEndDate(),
+                    flt->referencePeriodStart(), flt->referencePeriodEnd(),
+                    flt->exCouponDate()));
+            } else {
+                projectedLeg.push_back(cf);
+            }
+        }
+
+        Rate totalYield = CashFlows::yield(projectedLeg, amount, dayCounter, compounding,
+                                           frequency, false, settlement, settlement,
+                                           accuracy, maxIterations, referenceRate + guess);
+        return totalYield - referenceRate;
     }
 
     Time BondFunctions::duration(const Bond& bond,

@@ -836,12 +836,14 @@
     <ClInclude Include="ql\indexes\ibor\euribor.hpp" />
     <ClInclude Include="ql\indexes\ibor\eurlibor.hpp" />
     <ClInclude Include="ql\indexes\ibor\fedfunds.hpp" />
+    <ClInclude Include="ql\indexes\ibor\fr007.hpp" />
     <ClInclude Include="ql\indexes\ibor\gbplibor.hpp" />
     <ClInclude Include="ql\indexes\ibor\jibar.hpp" />
     <ClInclude Include="ql\indexes\ibor\jpylibor.hpp" />
     <ClInclude Include="ql\indexes\ibor\kofr.hpp" />
     <ClInclude Include="ql\indexes\ibor\krwcd.hpp" />
     <ClInclude Include="ql\indexes\ibor\libor.hpp" />
+    <ClInclude Include="ql\indexes\ibor\lpr.hpp" />
     <ClInclude Include="ql\indexes\ibor\mosprime.hpp" />
     <ClInclude Include="ql\indexes\ibor\nibor.hpp" />
     <ClInclude Include="ql\indexes\ibor\nzdlibor.hpp" />
@@ -899,6 +901,7 @@
     <ClInclude Include="ql\instruments\bonds\amortizingfixedratebond.hpp" />
     <ClInclude Include="ql\instruments\bonds\amortizingfloatingratebond.hpp" />
     <ClInclude Include="ql\instruments\bonds\btp.hpp" />
+    <ClInclude Include="ql\instruments\bonds\chinabond.hpp" />
     <ClInclude Include="ql\instruments\bonds\cmsratebond.hpp" />
     <ClInclude Include="ql\instruments\bonds\convertiblebonds.hpp" />
     <ClInclude Include="ql\instruments\bonds\cpibond.hpp" />
@@ -1551,6 +1554,7 @@
     <ClInclude Include="ql\pricingengines\bond\all.hpp" />
     <ClInclude Include="ql\pricingengines\bond\binomialconvertibleengine.hpp" />
     <ClInclude Include="ql\pricingengines\bond\bondfunctions.hpp" />
+    <ClInclude Include="ql\pricingengines\bond\chinabondfunctions.hpp" />
     <ClInclude Include="ql\pricingengines\bond\discountingbondengine.hpp" />
     <ClInclude Include="ql\pricingengines\bond\discretizedconvertible.hpp" />
     <ClInclude Include="ql\pricingengines\bond\riskybondengine.hpp" />
@@ -2196,8 +2200,10 @@
     <ClCompile Include="ql\indexes\ibor\euribor.cpp" />
     <ClCompile Include="ql\indexes\ibor\eurlibor.cpp" />
     <ClCompile Include="ql\indexes\ibor\fedfunds.cpp" />
+    <ClCompile Include="ql\indexes\ibor\fr007.cpp" />
     <ClCompile Include="ql\indexes\ibor\kofr.cpp" />
     <ClCompile Include="ql\indexes\ibor\libor.cpp" />
+    <ClCompile Include="ql\indexes\ibor\lpr.cpp" />
     <ClCompile Include="ql\indexes\ibor\saron.cpp" />
     <ClCompile Include="ql\indexes\ibor\shibor.cpp" />
     <ClCompile Include="ql\indexes\ibor\shir.cpp" />
@@ -2229,6 +2235,7 @@
     <ClCompile Include="ql\instruments\bonds\amortizingfixedratebond.cpp" />
     <ClCompile Include="ql\instruments\bonds\amortizingfloatingratebond.cpp" />
     <ClCompile Include="ql\instruments\bonds\btp.cpp" />
+    <ClCompile Include="ql\instruments\bonds\chinabond.cpp" />
     <ClCompile Include="ql\instruments\bonds\cmsratebond.cpp" />
     <ClCompile Include="ql\instruments\bonds\convertiblebonds.cpp" />
     <ClCompile Include="ql\instruments\bonds\cpibond.cpp" />
@@ -2680,6 +2687,7 @@
     <ClCompile Include="ql\pricingengines\blackformula.cpp" />
     <ClCompile Include="ql\pricingengines\blackscholescalculator.cpp" />
     <ClCompile Include="ql\pricingengines\bond\bondfunctions.cpp" />
+    <ClCompile Include="ql\pricingengines\bond\chinabondfunctions.cpp" />
     <ClCompile Include="ql\pricingengines\bond\discountingbondengine.cpp" />
     <ClCompile Include="ql\pricingengines\bond\discretizedconvertible.cpp" />
     <ClCompile Include="ql\pricingengines\bond\riskybondengine.cpp" />

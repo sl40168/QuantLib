@@ -19,12 +19,14 @@
 #include <ql/indexes/ibor/euribor.hpp>
 #include <ql/indexes/ibor/eurlibor.hpp>
 #include <ql/indexes/ibor/fedfunds.hpp>
+#include <ql/indexes/ibor/fr007.hpp>
 #include <ql/indexes/ibor/gbplibor.hpp>
 #include <ql/indexes/ibor/jibar.hpp>
 #include <ql/indexes/ibor/jpylibor.hpp>
 #include <ql/indexes/ibor/kofr.hpp>
 #include <ql/indexes/ibor/krwcd.hpp>
 #include <ql/indexes/ibor/libor.hpp>
+#include <ql/indexes/ibor/lpr.hpp>
 #include <ql/indexes/ibor/mosprime.hpp>
 #include <ql/indexes/ibor/nibor.hpp>
 #include <ql/indexes/ibor/nzdlibor.hpp>

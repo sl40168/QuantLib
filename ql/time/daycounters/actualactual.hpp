@@ -38,7 +38,9 @@ namespace QuantLib {
           "Act/365", and "A/365";
         - the ISMA and US Treasury convention, also known as
           "Actual/Actual (Bond)";
-        - the AFB convention, also known as "Actual/Actual (Euro)".
+        - the AFB convention, also known as "Actual/Actual (Euro)";
+        - the ChinaBond convention (anniversary-year Actual/Actual used in
+          the China interbank bond market per PBC 2007-200).
 
         For more details, refer to
         https://www.isda.org/a/pIJEE/The-Actual-Actual-Day-Count-Fraction-1999.pdf
@@ -58,7 +60,8 @@ namespace QuantLib {
       public:
         enum Convention { ISMA, Bond,
                           ISDA, Historical, Actual365,
-                          AFB, Euro };
+                          AFB, Euro,
+                          ChinaBond };
       private:
         class ISMA_Impl final : public DayCounter::Impl {
           public:
@@ -92,6 +95,16 @@ namespace QuantLib {
             std::string name() const override { return std::string("Actual/Actual (AFB)"); }
             Time
             yearFraction(const Date& d1, const Date& d2, const Date&, const Date&) const override;
+        };
+        class ChinaBond_Impl final : public DayCounter::Impl {
+          public:
+            std::string name() const override {
+                return std::string("Actual/Actual (ChinaBond)");
+            }
+            Time yearFraction(const Date& d1,
+                              const Date& d2,
+                              const Date& refPeriodStart,
+                              const Date& refPeriodEnd) const override;
         };
         static ext::shared_ptr<DayCounter::Impl> implementation(Convention c, Schedule schedule);
       public:

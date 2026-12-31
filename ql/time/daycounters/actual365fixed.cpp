@@ -32,6 +32,8 @@ namespace QuantLib {
             return ext::make_shared<CA_Impl>();
           case NoLeap:
             return ext::make_shared<NL_Impl>();
+          case ChinaExchange:
+            return ext::make_shared<CE_Impl>();
           default:
             QL_FAIL("unknown Actual/365 (Fixed) convention");
         }
@@ -93,6 +95,28 @@ namespace QuantLib {
     }
 
     Time Actual365Fixed::NL_Impl::yearFraction(const Date& d1,
+                                               const Date& d2,
+                                               const Date& d3,
+                                               const Date& d4) const {
+        return dayCount(d1, d2)/365.0;
+    }
+
+    Date::serial_type Actual365Fixed::CE_Impl::dayCount(const Date& d1,
+                                                        const Date& d2) const {
+        static const Integer MonthOffset[] = {
+            0,  31,  59,  90, 120, 151,  // Jan - Jun
+            181, 212, 243, 273, 304, 334   // Jun - Dec
+        };
+
+        Date::serial_type s1 = d1.dayOfMonth()
+                             + MonthOffset[d1.month() - 1] + (d1.year() * 365);
+        Date::serial_type s2 = d2.dayOfMonth()
+                             + MonthOffset[d2.month() - 1] + (d2.year() * 365);
+
+        return s2 - s1;
+    }
+
+    Time Actual365Fixed::CE_Impl::yearFraction(const Date& d1,
                                                const Date& d2,
                                                const Date& d3,
                                                const Date& d4) const {
